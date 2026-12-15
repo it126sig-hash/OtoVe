@@ -22,6 +22,7 @@ Arsitektur ini dirancang **manual-first (Fase 1)** namun sudah **automation-read
 
 | Command | Fungsi |
 |---|---|
+| `/help` | Tampilkan daftar seluruh command orchestrator, daftar command project, fungsi, dan contoh pakainya |
 | `/<namaproject>` | Kunci konteks ke project tertentu (`/animasi-2d`, `/personal`, `/affiliate-tiktok-shopee`, `/properti-asi`, `/properti-sip`, `/properti-sipar`) |
 | `/styles` | Tampilkan daftar semua style yang tersedia (`/styles` untuk semua project, atau `/styles <slug>` untuk 1 project) |
 | `/preferensi-to-style` | Analisa gambar atau video di `projects/<project>/preferensi/` menjadi file `styles/style-<nama>.md` dan daftarkan otomatis ke `style.md` |
@@ -90,7 +91,7 @@ node shared/supabase/cli.mjs mark-posted <content_id> tiktok --url "https://..."
 ## Struktur folder
 
 - `AGENTS.md` — Aturan kerja agent utama (orchestrator), daftar project, & aturan penyimpanan.
-- `.agents/skills/` — Slash commands (`/add`, `/delete`, `/styles`, `/preferensi-to-style`, `/analisa-produksi`, `/<slug>`).
+- `.agents/skills/` — Slash commands (`/help`, `/add`, `/delete`, `/styles`, `/preferensi-to-style`, `/analisa-produksi`, `/<slug>`).
 - `agents/` — SOP masing-masing sub-agent (`writer.md`, `editor.md`, `analyst.md`).
 - `projects/` — Subfolder terpisah per project (`brief.md`, `style.md`, `styles/`, `learnings.md`, `preferensi/`, `raw/`, `output/`):
   - `animasi-2d/` — Akun animasi 2D (HyperFrames, FFmpeg, Whisper, Edge TTS).

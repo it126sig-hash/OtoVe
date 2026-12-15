@@ -6,6 +6,7 @@ Workspace ini adalah pusat produksi konten dan otomasi media sosial untuk bebera
 
 Workspace ini menyediakan slash command di `.agents/skills/` (helper CLI: `scripts/manage-project.mjs`):
 
+- `/help` — Tampilkan daftar seluruh slash command orchestrator, daftar command project (`/<slug>`), fungsi, dan contoh pemakaiannya.
 - `/add` — Tambah project baru (buat folder & template `brief.md`/`style.md`/`styles/`/`learnings.md`, daftarkan ke `AGENTS.md`, buat slash command `/<slug>`, dan sinkronisasi ke Supabase).
 - `/delete` — Hapus project (wajib konfirmasi eksplisit user sebelum menghapus dari `AGENTS.md`, `.agents/skills/<slug>/`, folder project, dan Supabase).
 - `/preferensi-to-style` — Analisa gambar atau video acuan di `projects/<project>/preferensi/`, buat file detail `styles/style-<nama>.md`, dan daftarkan otomatis ke tabel **Katalog Style** di `style.md`.
