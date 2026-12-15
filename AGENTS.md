@@ -10,6 +10,7 @@ Workspace ini menyediakan slash command di `.agents/skills/` (helper CLI: `scrip
 - `/delete` — Hapus project (wajib konfirmasi eksplisit user sebelum menghapus dari `AGENTS.md`, `.agents/skills/<slug>/`, folder project, dan Supabase).
 - `/preferensi-to-style` — Analisa gambar atau video acuan di `projects/<project>/preferensi/`, buat file detail `styles/style-<nama>.md`, dan daftarkan otomatis ke tabel **Katalog Style** di `style.md`.
 - `/styles` — Tampilkan daftar style yang tersedia pada satu project (`/styles <slug>`) atau semua project (`/styles`).
+- `/analisa-produksi` — Analisa gambar/video dari `preferensi/`, `raw/`, atau lampiran chat, lalu tulis ulang naskahnya sesuai project dan lanjut produksi hingga upload ke Cloudflare R2.
 - `/<namaproject>` — Panggil dan kunci konteks ke project tertentu berdasarkan slug di tabel **Daftar Project** di bawah (contoh: `/animasi-2d`, `/personal`, `/properti-asi`).
 
 ## Daftar Project

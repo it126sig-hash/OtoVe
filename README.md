@@ -25,6 +25,7 @@ Arsitektur ini dirancang **manual-first (Fase 1)** namun sudah **automation-read
 | `/<namaproject>` | Kunci konteks ke project tertentu (`/animasi-2d`, `/personal`, `/affiliate-tiktok-shopee`, `/properti-asi`, `/properti-sip`, `/properti-sipar`) |
 | `/styles` | Tampilkan daftar semua style yang tersedia (`/styles` untuk semua project, atau `/styles <slug>` untuk 1 project) |
 | `/preferensi-to-style` | Analisa gambar atau video di `projects/<project>/preferensi/` menjadi file `styles/style-<nama>.md` dan daftarkan otomatis ke `style.md` |
+| `/analisa-produksi` | Analisa gambar/video dari `preferensi/`, `raw/`, atau lampiran chat → tulis ulang naskah → produksi & upload ke Cloudflare R2 |
 | `/add` | Tambah project baru (folder, template `brief.md`/`style.md`/`learnings.md`, `AGENTS.md`, slash command, & Supabase) |
 | `/delete` | Hapus project dari workspace & Supabase (dengan konfirmasi eksplisit) |
 
@@ -40,6 +41,8 @@ Selalu awali prompt dengan **slash command project** agar agent otomatis membaca
   > `/styles` atau `/styles animasi-2d`
 - **Salin referensi gambar/video jadi style baru:**
   > `/preferensi-to-style untuk animasi-2d dari file preferensi/contoh-baru.mp4`
+- **Analisa referensi/raw/lampiran -> tulis ulang -> produksi:**
+  > `/analisa-produksi untuk animasi-2d dari preferensi/contoh.mp4 (atau lampirkan gambar/video di chat)`
 - **Tahap 1 — Riset & naskah (`writer`):**
   > `/animasi-2d riset 3 ide konten baru, cek database agar tidak dobel, lalu tulis naskah + caption + rekomendasi jadwal post untuk ide terbaik`
 - **Tahap 2 — Render & upload ke R2 (`editor`):**
@@ -87,7 +90,7 @@ node shared/supabase/cli.mjs mark-posted <content_id> tiktok --url "https://..."
 ## Struktur folder
 
 - `AGENTS.md` — Aturan kerja agent utama (orchestrator), daftar project, & aturan penyimpanan.
-- `.agents/skills/` — Slash commands (`/add`, `/delete`, `/styles`, `/preferensi-to-style`, `/<slug>`).
+- `.agents/skills/` — Slash commands (`/add`, `/delete`, `/styles`, `/preferensi-to-style`, `/analisa-produksi`, `/<slug>`).
 - `agents/` — SOP masing-masing sub-agent (`writer.md`, `editor.md`, `analyst.md`).
 - `projects/` — Subfolder terpisah per project (`brief.md`, `style.md`, `styles/`, `learnings.md`, `preferensi/`, `raw/`, `output/`):
   - `animasi-2d/` — Akun animasi 2D (HyperFrames, FFmpeg, Whisper, Edge TTS).
