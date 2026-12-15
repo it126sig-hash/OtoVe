@@ -67,10 +67,10 @@ node shared/supabase/cli.mjs list animasi-2d
 node shared/supabase/cli.mjs idea-add animasi-2d "Judul konten" --type video --pattern "hook-pertanyaan"
 
 # Tandai selesai render + auto-upload ke Cloudflare R2 + set jadwal
-node shared/supabase/cli.mjs mark-generated <content_id> projects/animasi-2d/output/20261216_topik_v1.mp4 --caption "..." --hashtags "animasi,reels" --schedule "2026-12-16T19:00:00+07:00"
+node shared/supabase/cli.mjs mark-generated <content_id> projects/animasi-2d/output/20261216_01_judul-konten.mp4 --caption "..." --hashtags "animasi,reels" --schedule "2026-12-16T19:00:00+07:00"
 
 # Upload ulang media ke R2 (file tunggal atau folder carousel)
-node shared/supabase/cli.mjs r2-upload <content_id> projects/animasi-2d/output/20261216_topik_v1.mp4
+node shared/supabase/cli.mjs r2-upload <content_id> projects/animasi-2d/output/20261216_01_judul-konten.mp4
 
 # Jadwalkan konten (status -> scheduled)
 node shared/supabase/cli.mjs schedule <content_id> "2026-12-16T19:00:00+07:00"

@@ -52,7 +52,7 @@ Agent utama mengorkestrasi 3 sub-agent sesuai tahap pekerjaan:
      - `brief.md`, `style.md` (header/indeks style), & `styles/style-<nama>.md` (detail per style) — preferensi & identitas project (source of truth yang diedit manual & di-track Git).
      - `preferensi/` — acuan visual (screenshot desain, moodboard, contoh layout/warna).
      - `learnings.md` — ringkasan cepat pola `proven` & `avoid` per project (disinkronkan oleh `analyst` setelah memenuhi minimum sample size) agar langsung terbaca `writer` & `editor`.
-     - `raw/` & `output/` — media mentah dan hasil akhir siap posting (`YYYYMMDD_<slug-topik>_v1.<ext>`).
+     - `raw/` & `output/` — media mentah dan hasil akhir siap posting (`YYYYMMDD_<no-urut>_<slug-judul>.<ext>`, contoh: `20261216_01_judul-konten.mp4`).
    - **Simpan di Supabase (`supabase/schema.sql`, helper CLI: `shared/supabase/cli.mjs`) & Cloudflare R2 (`shared/r2/upload.mjs`):**
      - `project_preferences` — preferensi/konfigurasi dinamis per project (jadwal post, promo aktif, link affiliate, hashtag aktif, dll).
      - `content_items` — pencatatan konten lengkap: ide/riset (`research_notes`, `research_source_url`), status olah (`is_rewritten`), status generate (`is_generated`), lokasi file lokal (`output_abs_path` + `output_rel_path`), URL media cloud Cloudflare R2 (`media_url`, `media_urls`, `media_key`, `media_expires_at` — retensi 7 hari via Lifecycle Rule R2), dan status post terpisah untuk **TikTok, Shopee Video, Instagram, Facebook, dan Threads**.

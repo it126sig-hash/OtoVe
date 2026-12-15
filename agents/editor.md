@@ -24,7 +24,7 @@ Sebelum mulai editing atau render, **WAJIB** periksa di folder `projects/<projec
 ## Aturan Wajib Editing
 - Jangan gunakan pipeline 4 tools animasi 2D untuk project selain `animasi-2d` kecuali diminta eksplisit.
 - Gunakan **path relatif** dari root workspace pada semua script render (agar portable saat pindah PC).
-- Simpan hasil akhir di `projects/<project>/output/` dengan format nama: `YYYYMMDD_<slug-topik>_v1.<ext>`.
+- Simpan hasil akhir di `projects/<project>/output/` dengan format nama: `YYYYMMDD_<no-urut>_<slug-judul>.<ext>` (nomor urut 2 digit per tanggal di project tersebut, misal: `20261216_01_judul-konten.mp4`, `20261216_02_judul-berikutnya.mp4`).
 - Pastikan hasil sesuai dengan acuan di `preferensi/` dan spesifikasi di `style.md` sebelum menandai selesai.
 
 ## Aturan Penyimpanan

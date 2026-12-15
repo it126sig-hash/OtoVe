@@ -26,4 +26,4 @@ Fokus utama: Promosi developer properti SIP.
    - Evaluasi / analisa performa -> ikuti `agents/analyst.md`
 4. **Isolasi Project:**
    - Jangan pernah mencampur branding, harga, lokasi, CTA, atau aset dengan `properti-asi` atau `properti-sipar`.
-   - Simpan output akhir di `projects/properti/SIP/output/` dengan format `YYYYMMDD_<slug-topik>_v1.<ext>`.
+   - Simpan output akhir di `projects/properti/SIP/output/` dengan format `YYYYMMDD_<no-urut>_<slug-judul>.<ext>` (contoh: `20261216_01_judul-konten.mp4`).

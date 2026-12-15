@@ -150,7 +150,7 @@ Fokus utama: ${focus}.
    - Evaluasi / analisa performa -> ikuti \`agents/analyst.md\`
 4. **Isolasi Project:**
    - Jangan mencampur gaya bahasa, CTA, branding, atau aset dari project lain.
-   - Simpan output akhir di \`${folderPath}/output/\` dengan format \`YYYYMMDD_<slug-topik>_v1.<ext>\`.
+   - Simpan output akhir di \`${folderPath}/output/\` dengan format \`YYYYMMDD_<no-urut>_<slug-judul>.<ext>\` (contoh: \`20261216_01_judul-konten.mp4\`).
 `;
 }
 
