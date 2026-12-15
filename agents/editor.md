@@ -29,7 +29,8 @@ Sebelum mulai editing atau render, **WAJIB** periksa di folder `projects/<projec
 
 ## Aturan Penyimpanan
 - File media hasil render disimpan di lokal `projects/<project>/output/`.
-- **Wajib buat caption setelah video/media selesai di-render**: setelah render selesai, buat/perbarui `caption` yang siap posting, lalu simpan ke kolom `caption` di Supabase `content_items` bersamaan dengan update status (`generating` → `generated`, isi `output_rel_path` & `output_abs_path`, misal via `node shared/supabase/cli.mjs mark-generated <content_id> <file_path> --caption "..."`) dan catat hasil di `job_logs`.
+- **Wajib upload ke Cloudflare R2 & buat caption setelah video/media selesai di-render**: setelah render selesai, buat/perbarui `caption` yang siap posting, lalu jalankan `node shared/supabase/cli.mjs mark-generated <content_id> <file_or_dir_path> --caption "..." --hashtags "tag1,tag2" [--schedule "2026-12-16T19:00:00+07:00"]`. Command ini otomatis meng-upload file/carousel ke **Cloudflare R2** (retensi 7 hari lewat Lifecycle Rule R2), mengisi `media_url`, `media_urls`, `media_key`, `media_expires_at`, `output_rel_path`, `output_abs_path`, mengubah status ke `generated`, dan mencatat log di `job_logs`.
+- Media yang terupload di R2 langsung bisa di-preview & di-download dari **Dashboard Cloudflare Pages** (mobile) dan sudah siap ditarik oleh **n8n / Postiz** pada fase otomasi nanti.
 - **Gaya bahasa caption wajib**:
   - Gunakan **bahasa santai** yang terasa natural seperti obrolan sehari-hari (tidak kaku/formal).
   - Buat **sangat baiting**: pancing rasa penasaran, emosi, perdebatan ringan, atau dorong orang buat komentar/klik/nonton sampai habis (misal: pertanyaan menohok, klaim kontroversial ringan, atau cliffhanger tanpa spoiler).

@@ -186,10 +186,14 @@ export async function handleApiRequest(req, res, next) {
       const allowedFields = [
         "status",
         "caption",
+        "scheduled_at",
         "posted_tiktok",
         "posted_shopee_video",
         "posted_instagram",
         "posted_threads",
+        "posted_facebook",
+        "post_urls",
+        "posted_at",
       ];
       const patch = { updated_at: new Date().toISOString() };
       for (const key of allowedFields) {

@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import type { Session } from "@supabase/supabase-js"
 import {
+  CalendarClock,
   CheckCircle2,
   Clock,
   Copy,
+  Download,
   ExternalLink,
   FileText,
   Film,
   FolderOpen,
   Image as ImageIcon,
   Layers,
+  Lock,
+  LogOut,
   Moon,
   RefreshCw,
   Save,
@@ -17,6 +22,7 @@ import {
   Sun,
   XCircle,
 } from "lucide-react"
+import { isCloudMode, supabase } from "@/lib/supabase"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -76,17 +82,47 @@ const PLATFORM_LABELS: Record<string, string> = {
   tiktok: "TikTok",
   shopee_video: "Shopee",
   instagram: "Instagram",
+  facebook: "Facebook",
   threads: "Threads",
 }
 
 const PLATFORM_FIELD_MAP: Record<
   string,
-  keyof Pick<ContentItem, "posted_tiktok" | "posted_shopee_video" | "posted_instagram" | "posted_threads">
+  keyof Pick<
+    ContentItem,
+    | "posted_tiktok"
+    | "posted_shopee_video"
+    | "posted_instagram"
+    | "posted_threads"
+    | "posted_facebook"
+  >
 > = {
   tiktok: "posted_tiktok",
   shopee_video: "posted_shopee_video",
   instagram: "posted_instagram",
   threads: "posted_threads",
+  facebook: "posted_facebook",
+}
+
+function toDatetimeLocalValue(iso: string | null | undefined) {
+  if (!iso) return ""
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ""
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function getPrimaryMediaUrl(item: ContentItem): string | null {
+  if (item.media_url) return item.media_url
+  if (!isCloudMode && item.output_rel_path && item.output_file_exists) {
+    return `/api/media?path=${encodeURIComponent(item.output_rel_path)}`
+  }
+  return null
+}
+
+function isMediaExpired(expiresAt: string | null | undefined) {
+  if (!expiresAt) return false
+  return new Date(expiresAt).getTime() < Date.now()
 }
 
 function formatDate(iso: string | null | undefined) {
@@ -121,6 +157,13 @@ function ContentTypeIcon({ type }: { type: ContentType }) {
 }
 
 export function App() {
+  const [session, setSession] = useState<Session | null>(null)
+  const [authReady, setAuthReady] = useState(!isCloudMode)
+  const [loginEmail, setLoginEmail] = useState("")
+  const [loginPassword, setLoginPassword] = useState("")
+  const [loginLoading, setLoginLoading] = useState(false)
+  const [loginError, setLoginError] = useState<string | null>(null)
+
   const [data, setData] = useState<OverviewResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -130,6 +173,7 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState("")
   const [activeItem, setActiveItem] = useState<ContentItem | null>(null)
   const [captionDraft, setCaptionDraft] = useState("")
+  const [scheduleDraft, setScheduleDraft] = useState("")
   const [copiedCaption, setCopiedCaption] = useState(false)
   const [previewPath, setPreviewPath] = useState<string | null>(null)
   const [savingId, setSavingId] = useState<string | null>(null)
@@ -143,29 +187,90 @@ export function App() {
     document.documentElement.classList.toggle("dark", next)
   }
 
+  useEffect(() => {
+    if (!isCloudMode || !supabase) return
+    supabase.auth.getSession().then(({ data: sessionData }) => {
+      setSession(sessionData.session)
+      setAuthReady(true)
+    })
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession)
+      setAuthReady(true)
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!supabase) return
+    setLoginLoading(true)
+    setLoginError(null)
+    const { error: authErr } = await supabase.auth.signInWithPassword({
+      email: loginEmail.trim(),
+      password: loginPassword,
+    })
+    if (authErr) setLoginError(authErr.message)
+    setLoginLoading(false)
+  }
+
+  const handleLogout = async () => {
+    if (!supabase) return
+    await supabase.auth.signOut()
+    setData(null)
+    setActiveItem(null)
+  }
+
   const fetchOverview = useCallback(async () => {
+    if (isCloudMode && !session) return
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch("/api/overview")
-      const json = await res.json()
-      if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`)
-      setData(json)
+      if (isCloudMode && supabase) {
+        const [projectsRes, itemsRes, logsRes] = await Promise.all([
+          supabase.from("projects").select("*").order("slug", { ascending: true }),
+          supabase.from("content_items").select("*").order("created_at", { ascending: false }),
+          supabase
+            .from("job_logs")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(60),
+        ])
+        if (projectsRes.error) throw new Error(projectsRes.error.message)
+        if (itemsRes.error) throw new Error(itemsRes.error.message)
+        if (logsRes.error) throw new Error(logsRes.error.message)
+        setData({
+          projects: projectsRes.data || [],
+          contentItems: (itemsRes.data || []) as ContentItem[],
+          jobLogs: logsRes.data || [],
+          localOutputs: [],
+          fetchedAt: new Date().toISOString(),
+        })
+      } else {
+        const res = await fetch("/api/overview")
+        const json = await res.json()
+        if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`)
+        setData(json)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [session])
 
   useEffect(() => {
-    fetchOverview()
-  }, [fetchOverview])
+    if (authReady && (!isCloudMode || session)) {
+      fetchOverview()
+    }
+  }, [authReady, session, fetchOverview])
 
   useEffect(() => {
     setCaptionDraft(activeItem?.caption || "")
+    setScheduleDraft(toDatetimeLocalValue(activeItem?.scheduled_at))
     setCopiedCaption(false)
-  }, [activeItem?.id, activeItem?.caption])
+  }, [activeItem?.id, activeItem?.caption, activeItem?.scheduled_at])
 
   const projectMap = useMemo(() => {
     const map = new Map<string, (typeof data extends null ? never : NonNullable<typeof data>["projects"][number])>()
@@ -209,7 +314,8 @@ export function App() {
         i.posted_tiktok ||
         i.posted_shopee_video ||
         i.posted_instagram ||
-        i.posted_threads
+        i.posted_threads ||
+        i.posted_facebook
     ).length
     const pending = items.filter((i) => !i.is_generated && i.status !== "failed").length
     return { total, generated, posted, pending }
@@ -222,24 +328,40 @@ export function App() {
         ContentItem,
         | "status"
         | "caption"
+        | "scheduled_at"
         | "posted_tiktok"
         | "posted_shopee_video"
         | "posted_instagram"
         | "posted_threads"
+        | "posted_facebook"
+        | "posted_at"
       >
     >
   ) => {
     setSavingId(item.id)
     try {
-      const res = await fetch(`/api/content/${item.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patch),
-      })
-      const json = await res.json()
-      if (!res.ok) throw new Error(json.error || "Gagal update")
-      if (json.item) {
-        const updated: ContentItem = { ...item, ...json.item }
+      let updatedRow: ContentItem | null = null
+      if (isCloudMode && supabase) {
+        const { data: row, error: upErr } = await supabase
+          .from("content_items")
+          .update({ ...patch, updated_at: new Date().toISOString() })
+          .eq("id", item.id)
+          .select("*")
+          .single()
+        if (upErr) throw new Error(upErr.message)
+        updatedRow = row as ContentItem
+      } else {
+        const res = await fetch(`/api/content/${item.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patch),
+        })
+        const json = await res.json()
+        if (!res.ok) throw new Error(json.error || "Gagal update")
+        updatedRow = json.item || null
+      }
+      if (updatedRow) {
+        const updated: ContentItem = { ...item, ...updatedRow }
         setData((prev) =>
           prev
             ? {
@@ -255,6 +377,71 @@ export function App() {
     } finally {
       setSavingId(null)
     }
+  }
+
+  if (!authReady) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-background text-muted-foreground text-sm">
+        Memeriksa sesi login...
+      </div>
+    )
+  }
+
+  if (isCloudMode && !session) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-background px-4 py-8">
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <div className="flex items-center gap-2 text-primary mb-1">
+              <Lock className="size-4" />
+              <span className="text-xs font-medium uppercase tracking-wider">Akses Privat</span>
+            </div>
+            <CardTitle className="text-lg">Content Production Dashboard</CardTitle>
+            <CardDescription>
+              Masuk dengan akun Supabase Auth untuk mengelola konten & media R2.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="login-email" className="text-xs font-medium text-muted-foreground">
+                  Email
+                </label>
+                <Input
+                  id="login-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="nama@email.com"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="login-password" className="text-xs font-medium text-muted-foreground">
+                  Password
+                </label>
+                <Input
+                  id="login-password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                />
+              </div>
+              {loginError && (
+                <p className="text-xs text-destructive">{loginError}</p>
+              )}
+              <Button type="submit" disabled={loginLoading} className="mt-1 w-full">
+                {loginLoading ? "Memproses..." : "Masuk"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   return (
@@ -278,6 +465,12 @@ export function App() {
             <Button variant="outline" size="icon" onClick={toggleDark} aria-label="Ubah tema">
               {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </Button>
+            {isCloudMode && session && (
+              <Button variant="outline" size="sm" onClick={handleLogout} title={session.user.email}>
+                <LogOut className="size-3.5" />
+                <span className="hidden sm:inline">Keluar</span>
+              </Button>
+            )}
           </div>
         </div>
       </header>
@@ -365,7 +558,8 @@ export function App() {
                   i.posted_tiktok ||
                   i.posted_shopee_video ||
                   i.posted_instagram ||
-                  i.posted_threads
+                  i.posted_threads ||
+                  i.posted_facebook
               ).length
               const isSelected = selectedProject === project.slug
               return (
@@ -419,9 +613,11 @@ export function App() {
               <TabsTrigger value="pipeline">
                 Pipeline Konten ({filteredItems.length})
               </TabsTrigger>
-              <TabsTrigger value="outputs">
-                File Output Lokal ({filteredOutputs.length})
-              </TabsTrigger>
+              {!isCloudMode && (
+                <TabsTrigger value="outputs">
+                  File Output Lokal ({filteredOutputs.length})
+                </TabsTrigger>
+              )}
               <TabsTrigger value="logs">
                 Log Aktivitas ({filteredLogs.length})
               </TabsTrigger>
@@ -525,6 +721,7 @@ export function App() {
                         const platforms = project?.platforms || [
                           "tiktok",
                           "instagram",
+                          "facebook",
                           "threads",
                         ]
                         return (
@@ -583,7 +780,11 @@ export function App() {
                                   className="text-[11px]"
                                 >
                                   {item.is_generated
-                                    ? item.output_file_exists
+                                    ? item.media_url
+                                      ? isMediaExpired(item.media_expires_at)
+                                        ? "R2 Expired"
+                                        : "R2 Ready ✓"
+                                      : item.output_file_exists
                                       ? "File Ada ✓"
                                       : "Generated ✓"
                                     : "Belum Render"}
@@ -813,24 +1014,73 @@ export function App() {
                 </DialogDescription>
               </DialogHeader>
 
-              {activeItem.output_rel_path && activeItem.output_file_exists && (
-                <div className="overflow-hidden rounded-lg border bg-black/90">
-                  {isVideoPath(activeItem.output_rel_path) ? (
-                    <video
-                      controls
-                      preload="metadata"
-                      className="mx-auto max-h-[340px] w-full object-contain"
-                      src={`/api/media?path=${encodeURIComponent(activeItem.output_rel_path)}`}
-                    />
-                  ) : isImagePath(activeItem.output_rel_path) ? (
-                    <img
-                      alt={activeItem.title}
-                      className="mx-auto max-h-[340px] w-full object-contain"
-                      src={`/api/media?path=${encodeURIComponent(activeItem.output_rel_path)}`}
-                    />
-                  ) : null}
-                </div>
-              )}
+              {(() => {
+                const mediaUrl = getPrimaryMediaUrl(activeItem)
+                const carouselUrls =
+                  activeItem.media_urls && activeItem.media_urls.length > 1
+                    ? activeItem.media_urls
+                    : null
+                const expired = isMediaExpired(activeItem.media_expires_at)
+
+                if (!mediaUrl) return null
+                return (
+                  <div className="flex flex-col gap-2">
+                    <div className="overflow-hidden rounded-lg border bg-black/90">
+                      {isVideoPath(mediaUrl) ? (
+                        <video
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="mx-auto max-h-[340px] w-full object-contain"
+                          src={mediaUrl}
+                        />
+                      ) : isImagePath(mediaUrl) ? (
+                        <img
+                          alt={activeItem.title}
+                          className="mx-auto max-h-[340px] w-full object-contain"
+                          src={mediaUrl}
+                        />
+                      ) : null}
+                    </div>
+                    {carouselUrls && (
+                      <div className="flex gap-2 overflow-x-auto pb-1">
+                        {carouselUrls.map((url, idx) => (
+                          <a
+                            key={url}
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            download
+                            className="shrink-0 overflow-hidden rounded border hover:opacity-80"
+                            title={`Unduh slide ${idx + 1}`}
+                          >
+                            <img
+                              src={url}
+                              alt={`Slide ${idx + 1}`}
+                              className="h-16 w-16 object-cover"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-muted-foreground">
+                        {activeItem.media_expires_at
+                          ? expired
+                            ? `Media R2 kedaluwarsa (${formatDate(activeItem.media_expires_at)})`
+                            : `Tersedia di R2 s/d ${formatDate(activeItem.media_expires_at)}`
+                          : "Media lokal"}
+                      </span>
+                      <Button size="sm" variant="outline" className="h-7 text-xs" asChild>
+                        <a href={mediaUrl} download target="_blank" rel="noreferrer">
+                          <Download className="size-3" />
+                          Download Media
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
+                )
+              })()}
 
               {/* Quick Status & Platform Controls */}
               <div className="flex flex-col gap-2.5 rounded-lg border bg-muted/30 p-3">
@@ -861,6 +1111,37 @@ export function App() {
                 <Separator />
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1">
+                    <CalendarClock className="size-3.5" />
+                    Jadwal Post
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <input
+                      type="datetime-local"
+                      value={scheduleDraft}
+                      onChange={(e) => setScheduleDraft(e.target.value)}
+                      className="border-input bg-background h-8 rounded-md border px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="h-8 text-xs"
+                      disabled={savingId === activeItem.id || !scheduleDraft}
+                      onClick={() =>
+                        updateItemField(activeItem, {
+                          scheduled_at: new Date(scheduleDraft).toISOString(),
+                          status: "scheduled",
+                        })
+                      }
+                    >
+                      Approve & Jadwalkan
+                    </Button>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-medium text-muted-foreground">
                     Tandai Sudah Post
                   </span>
@@ -869,6 +1150,7 @@ export function App() {
                       projectMap.get(activeItem.project_slug)?.platforms || [
                         "tiktok",
                         "instagram",
+                        "facebook",
                         "threads",
                       ]
                     ).map((plat) => {
@@ -881,7 +1163,17 @@ export function App() {
                           size="sm"
                           variant={checked ? "default" : "outline"}
                           disabled={savingId === activeItem.id}
-                          onClick={() => updateItemField(activeItem, { [field]: !checked })}
+                          onClick={() => {
+                            const nextVal = !checked
+                            const nextPostedAt = { ...(activeItem.posted_at || {}) }
+                            if (nextVal) nextPostedAt[plat] = new Date().toISOString()
+                            else delete nextPostedAt[plat]
+                            updateItemField(activeItem, {
+                              [field]: nextVal,
+                              posted_at: nextPostedAt,
+                              ...(nextVal ? { status: "posted" as ContentStatus } : {}),
+                            })
+                          }}
                           className="h-7 text-xs"
                         >
                           <Send className="size-3" />
@@ -927,19 +1219,23 @@ export function App() {
                       Caption
                     </label>
                     <div className="flex items-center gap-1.5">
-                      {captionDraft && (
+                      {(captionDraft || activeItem.hashtags?.length) && (
                         <Button
                           size="sm"
                           variant="ghost"
                           className="h-7 px-2 text-xs"
                           onClick={async () => {
-                            await navigator.clipboard.writeText(captionDraft)
+                            const tags = (activeItem.hashtags || [])
+                              .map((t) => (t.startsWith("#") ? t : `#${t}`))
+                              .join(" ")
+                            const fullText = [captionDraft.trim(), tags].filter(Boolean).join("\n\n")
+                            await navigator.clipboard.writeText(fullText)
                             setCopiedCaption(true)
                             setTimeout(() => setCopiedCaption(false), 1800)
                           }}
                         >
                           <Copy className="size-3" />
-                          {copiedCaption ? "Tersalin" : "Salin"}
+                          {copiedCaption ? "Tersalin" : "Salin + Tag"}
                         </Button>
                       )}
                       <Button

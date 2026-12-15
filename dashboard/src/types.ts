@@ -37,10 +37,15 @@ export interface ContentItem {
   output_abs_path: string | null;
   output_rel_path: string | null;
   output_file_exists?: boolean;
+  media_url: string | null;
+  media_urls: string[] | null;
+  media_key: string | null;
+  media_expires_at: string | null;
   posted_tiktok: boolean;
   posted_shopee_video: boolean;
   posted_instagram: boolean;
   posted_threads: boolean;
+  posted_facebook: boolean;
   post_urls: Record<string, string>;
   posted_at: Record<string, string>;
   status: ContentStatus;

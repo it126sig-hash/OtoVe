@@ -52,10 +52,10 @@ Agent utama mengorkestrasi 3 sub-agent sesuai tahap pekerjaan:
      - `preferensi/` — acuan visual (screenshot desain, moodboard, contoh layout/warna).
      - `learnings.md` — ringkasan cepat pola `proven` & `avoid` per project (disinkronkan oleh `analyst` setelah memenuhi minimum sample size) agar langsung terbaca `writer` & `editor`.
      - `raw/` & `output/` — media mentah dan hasil akhir siap posting (`YYYYMMDD_<slug-topik>_v1.<ext>`).
-   - **Simpan di Supabase (`supabase/schema.sql`, helper CLI: `shared/supabase/cli.mjs`):**
+   - **Simpan di Supabase (`supabase/schema.sql`, helper CLI: `shared/supabase/cli.mjs`) & Cloudflare R2 (`shared/r2/upload.mjs`):**
      - `project_preferences` — preferensi/konfigurasi dinamis per project (jadwal post, promo aktif, link affiliate, hashtag aktif, dll).
-     - `content_items` — pencatatan konten lengkap: ide/riset (`research_notes`, `research_source_url`), status olah (`is_rewritten`), status generate (`is_generated`), lokasi file (`output_abs_path` + `output_rel_path`), dan status post terpisah untuk **TikTok, Shopee Video, Instagram, dan Threads**.
-     - `job_logs`, `content_analytics`, dan `pattern_playbooks` — log aktivitas, metrik pasca-post, dan playbook pola untuk integrasi **n8n**.
+     - `content_items` — pencatatan konten lengkap: ide/riset (`research_notes`, `research_source_url`), status olah (`is_rewritten`), status generate (`is_generated`), lokasi file lokal (`output_abs_path` + `output_rel_path`), URL media cloud Cloudflare R2 (`media_url`, `media_urls`, `media_key`, `media_expires_at` — retensi 7 hari via Lifecycle Rule R2), dan status post terpisah untuk **TikTok, Shopee Video, Instagram, Facebook, dan Threads**.
+     - `job_logs`, `content_analytics`, dan `pattern_playbooks` — log aktivitas, metrik pasca-post, dan playbook pola untuk dashboard mobile (Cloudflare Pages) & siap integrasi **n8n / Postiz** pada fase otomasi berikutnya.
 
 4. **Portabilitas (Pindah PC)**
    - **Jangan hardcode path absolut** (seperti `C:\Users\...`) di script, config, atau workflow. Gunakan path relatif dari root workspace.
