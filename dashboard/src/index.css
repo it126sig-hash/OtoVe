@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.002 247.858);
+  --foreground: oklch(0.145 0.008 256.848);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0.008 256.848);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0.008 256.848);
+  --primary: oklch(0.205 0.015 264.052);
+  --primary-foreground: oklch(0.985 0.002 247.858);
+  --secondary: oklch(0.96 0.004 264.531);
+  --secondary-foreground: oklch(0.205 0.015 264.052);
+  --muted: oklch(0.96 0.004 264.531);
+  --muted-foreground: oklch(0.52 0.015 264.052);
+  --accent: oklch(0.96 0.004 264.531);
+  --accent-foreground: oklch(0.205 0.015 264.052);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.91 0.006 264.531);
+  --input: oklch(0.91 0.006 264.531);
+  --ring: oklch(0.708 0.015 264.052);
+  color-scheme: light;
+}
+
+.dark {
+  --background: oklch(0.13 0.008 264.052);
+  --foreground: oklch(0.98 0.002 247.858);
+  --card: oklch(0.17 0.01 264.052);
+  --card-foreground: oklch(0.98 0.002 247.858);
+  --popover: oklch(0.17 0.01 264.052);
+  --popover-foreground: oklch(0.98 0.002 247.858);
+  --primary: oklch(0.92 0.004 264.531);
+  --primary-foreground: oklch(0.17 0.01 264.052);
+  --secondary: oklch(0.23 0.012 264.052);
+  --secondary-foreground: oklch(0.98 0.002 247.858);
+  --muted: oklch(0.23 0.012 264.052);
+  --muted-foreground: oklch(0.68 0.015 264.052);
+  --accent: oklch(0.23 0.012 264.052);
+  --accent-foreground: oklch(0.98 0.002 247.858);
+  --destructive: oklch(0.65 0.22 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.26 0.012 264.052);
+  --input: oklch(0.26 0.012 264.052);
+  --ring: oklch(0.55 0.015 264.052);
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+/* Responsive table wrapper following modern-web-guidance */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(640px, 72dvh);
+  container-type: inline-size;
+  scrollbar-gutter: stable;
+}
+
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  background: var(--card);
+}
+
+@container (width < 640px) {
+  .responsive-table table,
+  .responsive-table thead,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table th,
+  .responsive-table td {
+    display: block;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    background: var(--card);
+  }
+
+  .responsive-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.35rem;
+    padding-inline: 0;
+    border: none;
+  }
+
+  .responsive-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+}

@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+.env.local
+
+# Dependencies & caches
+node_modules/
+__pycache__/
+.venv/
+venv/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Media mentah & hasil render (jangan masuk Git agar repo tetap ringan saat pindah PC)
+projects/**/raw/*
+!projects/**/raw/.gitkeep
+projects/**/output/*
+!projects/**/output/.gitkeep
+
+# Video berukuran besar di folder preferensi visual di-ignore (gambar/screenshot tetap ikut Git)
+projects/**/preferensi/*.mp4
+projects/**/preferensi/*.mov
+projects/**/preferensi/*.mkv
+projects/**/preferensi/*.avi
