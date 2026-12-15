@@ -23,6 +23,7 @@ Arsitektur ini dirancang **manual-first (Fase 1)** namun sudah **automation-read
 | Command | Fungsi |
 |---|---|
 | `/<namaproject>` | Kunci konteks ke project tertentu (`/animasi-2d`, `/personal`, `/affiliate-tiktok-shopee`, `/properti-asi`, `/properti-sip`, `/properti-sipar`) |
+| `/styles` | Tampilkan daftar semua style yang tersedia (`/styles` untuk semua project, atau `/styles <slug>` untuk 1 project) |
 | `/preferensi-to-style` | Analisa gambar atau video di `projects/<project>/preferensi/` menjadi file `styles/style-<nama>.md` dan daftarkan otomatis ke `style.md` |
 | `/add` | Tambah project baru (folder, template `brief.md`/`style.md`/`learnings.md`, `AGENTS.md`, slash command, & Supabase) |
 | `/delete` | Hapus project dari workspace & Supabase (dengan konfirmasi eksplisit) |
@@ -35,6 +36,8 @@ Arsitektur ini dirancang **manual-first (Fase 1)** namun sudah **automation-read
 
 Selalu awali prompt dengan **slash command project** agar agent otomatis membaca `brief.md`, `style.md` + `styles/style-<nama>.md`, `learnings.md`, dan `preferensi/` yang sesuai.
 
+- **Cek daftar style yang tersedia:**
+  > `/styles` atau `/styles animasi-2d`
 - **Salin referensi gambar/video jadi style baru:**
   > `/preferensi-to-style untuk animasi-2d dari file preferensi/contoh-baru.mp4`
 - **Tahap 1 — Riset & naskah (`writer`):**
@@ -84,7 +87,7 @@ node shared/supabase/cli.mjs mark-posted <content_id> tiktok --url "https://..."
 ## Struktur folder
 
 - `AGENTS.md` — Aturan kerja agent utama (orchestrator), daftar project, & aturan penyimpanan.
-- `.agents/skills/` — Slash commands (`/add`, `/delete`, `/preferensi-to-style`, `/<slug>`).
+- `.agents/skills/` — Slash commands (`/add`, `/delete`, `/styles`, `/preferensi-to-style`, `/<slug>`).
 - `agents/` — SOP masing-masing sub-agent (`writer.md`, `editor.md`, `analyst.md`).
 - `projects/` — Subfolder terpisah per project (`brief.md`, `style.md`, `styles/`, `learnings.md`, `preferensi/`, `raw/`, `output/`):
   - `animasi-2d/` — Akun animasi 2D (HyperFrames, FFmpeg, Whisper, Edge TTS).
