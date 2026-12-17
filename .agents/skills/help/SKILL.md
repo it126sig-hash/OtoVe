@@ -16,7 +16,7 @@ Gunakan prosedur ini saat user memanggil `/help` untuk melihat seluruh command y
    - Baca bagian `## Command Orchestrator` dan `## Daftar Project` di `AGENTS.md` (serta cek folder `.agents/skills/` jika perlu) agar daftar selalu sinkron dengan project yang baru ditambah (`/add`) atau dihapus (`/delete`).
 
 2. **Tampilkan Output Ringkas & Siap Pakai**
-   - **Bagian 1 — Command Orchestrator (Utilitas & Workflow):** tabel berisi kolom `Command`, `Fungsi`, dan `Contoh Pakai` (`/help`, `/styles`, `/preferensi-to-style`, `/analisa-produksi`, `/add`, `/delete`).
+   - **Bagian 1 — Command Orchestrator (Utilitas & Workflow):** tabel berisi kolom `Command`, `Fungsi`, dan `Contoh Pakai` (`/help`, `/styles`, `/preferensi-to-style`, `/analisa-produksi`, `/install-tools`, `/add`, `/delete`).
    - **Bagian 2 — Command Project (`/<namaproject>`):** tabel berisi `Command`, `Project / Path`, dan `Fokus Utama` sesuai tabel `Daftar Project` di `AGENTS.md`.
    - **Bagian 3 — Alur Singkat (1 baris):**
      - `PC (Chat): /<slug> ... atau /analisa-produksi ... -> render & auto-upload R2`

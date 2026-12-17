@@ -27,6 +27,7 @@ Arsitektur ini dirancang **manual-first (Fase 1)** namun sudah **automation-read
 | `/styles` | Tampilkan daftar semua style yang tersedia (`/styles` untuk semua project, atau `/styles <slug>` untuk 1 project) |
 | `/preferensi-to-style` | Analisa gambar atau video di `projects/<project>/preferensi/` menjadi file `styles/style-<nama>.md` dan daftarkan otomatis ke `style.md` |
 | `/analisa-produksi` | Analisa gambar/video dari `preferensi/`, `raw/`, atau lampiran chat → tulis ulang naskah → produksi & upload ke Cloudflare R2 |
+| `/install-tools` | Cek dan install seluruh tools project (Node.js, Python, FFmpeg, HyperFrames, Whisper, Edge TTS, dependencies npm) |
 | `/add` | Tambah project baru (folder, template `brief.md`/`style.md`/`learnings.md`, `AGENTS.md`, slash command, & Supabase) |
 | `/delete` | Hapus project dari workspace & Supabase (dengan konfirmasi eksplisit) |
 
@@ -91,7 +92,7 @@ node shared/supabase/cli.mjs mark-posted <content_id> tiktok --url "https://..."
 ## Struktur folder
 
 - `AGENTS.md` — Aturan kerja agent utama (orchestrator), daftar project, & aturan penyimpanan.
-- `.agents/skills/` — Slash commands (`/help`, `/add`, `/delete`, `/styles`, `/preferensi-to-style`, `/analisa-produksi`, `/<slug>`).
+- `.agents/skills/` — Slash commands (`/help`, `/add`, `/delete`, `/styles`, `/preferensi-to-style`, `/analisa-produksi`, `/install-tools`, `/<slug>`).
 - `agents/` — SOP masing-masing sub-agent (`writer.md`, `editor.md`, `analyst.md`).
 - `projects/` — Subfolder terpisah per project (`brief.md`, `style.md`, `styles/`, `learnings.md`, `preferensi/`, `raw/`, `output/`):
   - `animasi-2d/` — Akun animasi 2D (HyperFrames, FFmpeg, Whisper, Edge TTS).
@@ -103,7 +104,7 @@ node shared/supabase/cli.mjs mark-posted <content_id> tiktok --url "https://..."
 - `shared/r2/` — Helper upload media ke Cloudflare R2 (`upload.mjs`).
 - `supabase/` — Schema utama (`schema.sql`) & file migrasi (`migrations/`).
 - `n8n/` — Export workflow n8n (JSON) untuk Fase 2.
-- `scripts/` — Helper management project (`manage-project.mjs`) & cek environment (`check-env.ps1`).
+- `scripts/` — Helper management project (`manage-project.mjs`), cek environment (`check-env.ps1`), & install tools (`install-tools.ps1`).
 
 ---
 
