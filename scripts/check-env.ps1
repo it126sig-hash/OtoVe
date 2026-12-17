@@ -28,7 +28,8 @@ function Check-Tool {
 
 Write-Host "=== Cek Environment Workspace ===" -ForegroundColor Cyan
 
-# Runtime dasar
+# Runtime & VCS dasar
+Check-Tool -Label "Git"         -Commands @("git") | Out-Null
 Check-Tool -Label "Node.js"     -Commands @("node") | Out-Null
 Check-Tool -Label "Python"      -Commands @("python", "py") | Out-Null
 
@@ -37,6 +38,15 @@ Check-Tool -Label "HyperFrames" -Commands @("hyperframes", "hyperframes.cmd") | 
 Check-Tool -Label "FFmpeg"      -Commands @("ffmpeg") | Out-Null
 Check-Tool -Label "Whisper"     -Commands @("whisper", "whisper-ctranslate2", "faster-whisper") | Out-Null
 Check-Tool -Label "Edge TTS"    -Commands @("edge-tts") | Out-Null
+
+# Cek Animation Styles Kit (claude-animation-skills)
+if (Test-Path "vendor\claude-animation-skills\kit\node_modules") {
+    Write-Host "[OK]   AnimKit        -> vendor\claude-animation-skills\kit\node_modules" -ForegroundColor Green
+} elseif (Test-Path "vendor\claude-animation-skills") {
+    Write-Host "[WARN] AnimKit        -> repo ada, jalankan .\scripts\install-tools.ps1 -IncludeAnimationKit" -ForegroundColor Yellow
+} else {
+    Write-Host "[MISS] AnimKit        -> belum terpasang (jalankan .\scripts\install-tools.ps1 -IncludeAnimationKit)" -ForegroundColor Yellow
+}
 
 # Cek file .env
 if (Test-Path ".env") {

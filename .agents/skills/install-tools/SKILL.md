@@ -10,16 +10,26 @@ description: >-
 
 Gunakan prosedur ini saat user memanggil `/install-tools` untuk memeriksa atau menginstall seluruh tools yang dibutuhkan workspace ini (terutama saat setup di PC baru atau ada tool yang belum terpasang).
 
-## Daftar Tools yang Dikelola
+## Daftar Tools & Apps yang Dikelola
 
-1. **Runtime dasar**: `Node.js` (LTS) dan `Python` (3.12+).
+1. **Runtime & VCS dasar**:
+   - `Git` (via WinGet `Git.Git`) — untuk clone & update repo/engine
+   - `Node.js` (LTS 18+) (via WinGet `OpenJS.NodeJS.LTS`)
+   - `Python` (3.10–3.13, disarankan 3.12+) (via WinGet `Python.Python.3.12`)
 2. **4 Video Engine Tools (`animasi-2d` & editing umum)**:
    - `FFmpeg` (via WinGet `Gyan.FFmpeg`)
    - `HyperFrames` (`npm install -g hyperframes`)
    - `Whisper` (`openai-whisper` via `uv tool` atau `pip`)
    - `Edge TTS` (`edge-tts` via `uv tool` atau `pip`)
-3. **Dependencies NPM Workspace**: `npm install` di root (`gsap`, `lottie-web`), serta opsional `dashboard` (`-IncludeDashboard`) dan `Playwright Chromium` (`-IncludePlaywright`).
-4. **Konfigurasi**: cek `.env` (salin otomatis dari `.env.example` jika belum ada).
+3. **Dependencies NPM Workspace**:
+   - Root: `npm install` (`gsap`, `lottie-web`, `three`)
+   - Opsional Dashboard: `npm --prefix dashboard install` (`-IncludeDashboard`)
+4. **Animation Styles Kit (`claude-animation-skills` di `vendor/claude-animation-skills`)**:
+   - Repo engine: `artemnovitckii/claude-animation-skills` (otomatis di-clone jika belum ada saat pakai `-IncludeAnimationKit`)
+   - Kit Node packages (`vendor/claude-animation-skills/kit`): `@fontsource/montserrat`, `playwright`, `three`
+   - `Playwright Chromium`: browser headless untuk render WebGL/Three.js & Canvas (`npx playwright install chromium` via `-IncludePlaywright` atau `-IncludeAnimationKit`)
+   - `GSAP` (`kit/vendor/gsap.min.js`)
+5. **Konfigurasi**: cek `.env` (salin otomatis dari `.env.example` jika belum ada).
 
 ## Langkah Eksekusi
 
@@ -28,7 +38,7 @@ Gunakan prosedur ini saat user memanggil `/install-tools` untuk memeriksa atau m
    ```powershell
    .\scripts\check-env.ps1
    ```
-   - Jika semua sudah `[OK]` dan user tidak meminta opsi tambahan (seperti dashboard atau playwright), laporkan hasil pengecekan ke user bahwa seluruh tools sudah siap.
+   - Jika semua sudah `[OK]` dan user tidak meminta opsi tambahan (seperti dashboard, playwright, atau animation kit), laporkan hasil pengecekan ke user bahwa seluruh tools sudah siap.
 
 2. **Install tools yang masih `[MISS]` (atau jika user meminta install ulang/opsi tambahan)**
    Jalankan helper script dari root workspace:
@@ -36,8 +46,9 @@ Gunakan prosedur ini saat user memanggil `/install-tools` untuk memeriksa atau m
    .\scripts\install-tools.ps1
    ```
    Tambahkan flag sesuai kebutuhan user:
+   - `-IncludeAnimationKit` — clone/update `vendor/claude-animation-skills`, install `kit/node_modules` (`@fontsource/montserrat`, `playwright`, `three`), download `gsap.min.js`, dan install `Playwright Chromium`.
+   - `-IncludePlaywright` — sekalian install browser Chromium untuk render HTML→PNG/WebGL (`npx playwright install chromium`).
    - `-IncludeDashboard` — sekalian jalankan `npm --prefix dashboard install`.
-   - `-IncludePlaywright` — sekalian install browser Chromium untuk render HTML→PNG (`npx playwright install chromium`).
    - `-CheckOnly` — hanya cek status tanpa menginstall apa pun.
 
 3. **Verifikasi & Laporkan**

@@ -15,7 +15,7 @@ Sebelum mulai editing atau render, **WAJIB** periksa di folder `projects/<projec
 
 | Kebutuhan Konten | Tool Utama | Catatan |
 |---|---|---|
-| **Animasi 2D** (`projects/animasi-2d`) | **HyperFrames** (+ lokal **GSAP** & **Lottie-web**) + **FFmpeg** + **Whisper** + **Edge TTS** | Pipeline inti 4 tools untuk motion graphics 2D, karakter SVG rigged (GSAP), aset Lottie JSON (`lottie-web`), VO, dan auto-caption. |
+| **Animasi 2D** (`projects/animasi-2d`) | **HyperFrames** (+ lokal **GSAP**, **Lottie-web**, & **Three.js**) + **FFmpeg** + **Whisper** + **Edge TTS** | Pipeline inti 4 tools untuk motion graphics 2D, elemen/scene 3D (`three`), karakter SVG rigged (GSAP), aset Lottie JSON (`lottie-web`), VO, dan auto-caption. |
 | **Edit / Gabung Raw Footage** (Properti, Personal, Affiliate) | **FFmpeg** (+ **Whisper** jika perlu subtitle) | Cut, concat, potong jeda (`silenceremove`), transisi, overlay teks/logo, color tweak. |
 | **Audio Suara Sendiri (Gratis)** | **FFmpeg** (`afftdn`, `silenceremove`, `loudnorm`) atau **Audacity** | Untuk rekam suara asli dari `raw/`. Jika perlu voice cloning lokal gratis dari teks: **F5-TTS** / **Coqui XTTS-v2**. |
 | **Single Image / Carousel** | **HTML/CSS → PNG** (Playwright/Chromium) atau **Sharp/Pillow** | Menjaga konsistensi font, warna, dan layout tiap project (terutama `ASI`, `SIP`, `SIPAR`). Tambah AI image generator hanya jika butuh visual/ilustrasi baru. |

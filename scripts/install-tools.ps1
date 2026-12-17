@@ -2,7 +2,8 @@
 param(
     [switch]$CheckOnly,
     [switch]$IncludeDashboard,
-    [switch]$IncludePlaywright
+    [switch]$IncludePlaywright,
+    [switch]$IncludeAnimationKit
 )
 
 $ErrorActionPreference = "Stop"
@@ -38,8 +39,19 @@ if ($CheckOnly) {
     exit 0
 }
 
+# 0. Cek / Install Git
+Write-Step "0/8 Cek Git"
+if (Test-Cmd @("git")) {
+    Write-Host "[OK] Git sudah terpasang ($(git --version))" -ForegroundColor Green
+} elseif (Test-Cmd @("winget")) {
+    Write-Host "Menginstall Git via winget..." -ForegroundColor Yellow
+    winget install --id Git.Git -e --accept-package-agreements --accept-source-agreements
+} else {
+    Write-Host "[WARN] Git belum terpasang dan winget tidak tersedia. Install manual dari https://git-scm.com/" -ForegroundColor Red
+}
+
 # 1. Cek / Install Node.js
-Write-Step "1/7 Cek Node.js"
+Write-Step "1/8 Cek Node.js"
 if (Test-Cmd @("node")) {
     Write-Host "[OK] Node.js sudah terpasang ($(node -v))" -ForegroundColor Green
 } elseif (Test-Cmd @("winget")) {
@@ -112,7 +124,7 @@ if (Test-Cmd @("edge-tts")) {
 }
 
 # 6. Install npm dependencies workspace
-Write-Step "6/7 Install NPM dependencies workspace (gsap, lottie-web)"
+Write-Step "6/7 Install NPM dependencies workspace (gsap, lottie-web, three)"
 if (Test-Cmd @("npm")) {
     Push-Location (Resolve-Path "$PSScriptRoot\..")
     try {
@@ -127,9 +139,36 @@ if (Test-Cmd @("npm")) {
             npm --prefix dashboard install
         }
 
-        if ($IncludePlaywright) {
+        if ($IncludePlaywright -or $IncludeAnimationKit) {
             Write-Host "Menginstall Playwright Chromium..." -ForegroundColor Yellow
             npx playwright install chromium
+        }
+
+        if ($IncludeAnimationKit -or (Test-Path "vendor\claude-animation-skills")) {
+            Write-Step "6b/8 Setup Animation Styles Kit (claude-animation-skills)"
+            if (-not (Test-Path "vendor\claude-animation-skills")) {
+                if (Test-Cmd @("git")) {
+                    New-Item -ItemType Directory -Force -Path "vendor" | Out-Null
+                    git clone --depth 1 https://github.com/artemnovitckii/claude-animation-skills.git vendor/claude-animation-skills
+                } else {
+                    Write-Host "[WARN] Git tidak ditemukan, lewati clone claude-animation-skills." -ForegroundColor Red
+                }
+            }
+            $kitDir = "vendor\claude-animation-skills\kit"
+            if (Test-Path $kitDir) {
+                if (-not (Test-Path (Join-Path $kitDir "node_modules"))) {
+                    Write-Host "Menginstall dependencies kit (three, playwright, @fontsource/montserrat)..." -ForegroundColor Yellow
+                    npm --prefix $kitDir install --no-audit --no-fund
+                } else {
+                    Write-Host "[OK] kit/node_modules sudah ada" -ForegroundColor Green
+                }
+                $gsapTarget = Join-Path $kitDir "vendor\gsap.min.js"
+                if (-not (Test-Path $gsapTarget)) {
+                    New-Item -ItemType Directory -Force -Path (Join-Path $kitDir "vendor") | Out-Null
+                    Write-Host "Mengunduh gsap.min.js untuk kit..." -ForegroundColor Yellow
+                    Invoke-WebRequest -Uri "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" -OutFile $gsapTarget -UseBasicParsing
+                }
+            }
         }
     } finally {
         Pop-Location

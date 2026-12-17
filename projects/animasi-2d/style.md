@@ -31,6 +31,21 @@ Aturan dasar di bawah berlaku untuk semua video. Untuk panduan visual, warna, ti
 | **Catatan Sketsa** | [`styles/style-catatan-sketsa.md`](styles/style-catatan-sketsa.md) | Fun fact, edukasi singkat, urutan waktu, istilah, atau penjelasan bertahap seperti buku catatan | `preferensi/notes style.mp4` |
 | **Sinema Spektakuler** | [`styles/style-sinema-spektakuler.md`](styles/style-sinema-spektakuler.md) | Fakta berskala besar, suasana dramatis, fenomena alam, luar angkasa, atau pembuka imersif | `preferensi/sinematik.mp4` |
 | **Stempel Mitos** | [`styles/style-stempel-mitos.md`](styles/style-stempel-mitos.md) | Format mitos vs fakta, uji klaim populer, cerita pendek dengan koreksi/kesimpulan tegas | `preferensi/stempel-mitos.mp4` |
+| **Anthropic** | [`styles/style-anthropic.md`](styles/style-anthropic.md) | Refleksi besar, kisah perjalanan peradaban/sejarah dengan *locked horizon* | `vendor/claude-animation-skills/skills/anthropic/` |
+| **Breakdown** | [`styles/style-breakdown.md`](styles/style-breakdown.md) | *Exploded-view* 3D perangkat/benda lapis demi lapis berlabel | `vendor/claude-animation-skills/skills/breakdown/` |
+| **Dan Koe** | [`styles/style-dan-koe.md`](styles/style-dan-koe.md) | *Line art* hitam-putih minimalis: self-improvement, kebiasaan, *compounding* | `vendor/claude-animation-skills/skills/dan-koe/` |
+| **Graph** | [`styles/style-graph.md`](styles/style-graph.md) | Grafik garis minimalis + angka besar *count-up* untuk hook statistik/tren | `vendor/claude-animation-skills/skills/graph/` |
+| **Kurzgesagt** | [`styles/style-kurzgesagt.md`](styles/style-kurzgesagt.md) | Explainer sains/antariksa *flat-vector* dengan planet & tag label cerah | `vendor/claude-animation-skills/skills/kurzgesagt/` |
+| **Low-Poly** | [`styles/style-low-poly.md`](styles/style-low-poly.md) | Cerita emosional/nostalgia 3D retro ala PS1/N64 | `vendor/claude-animation-skills/skills/low-poly/` |
+| **Map Route** | [`styles/style-map-route.md`](styles/style-map-route.md) | Peta kota 3D dengan rute otomatis, pin jatuh, & kartu jarak/ETA | `vendor/claude-animation-skills/skills/map-route/` |
+| **Minecraft** | [`styles/style-minecraft.md`](styles/style-minecraft.md) | Bangunan *voxel* tersusun blok demi blok untuk analogi proses bertahap | `vendor/claude-animation-skills/skills/minecraft/` |
+| **Minimalistic Graphics** | [`styles/style-minimalistic-graphics.md`](styles/style-minimalistic-graphics.md) | Tangga garis tipis + titik putih untuk motivasi tenang & progres bertahap | `vendor/claude-animation-skills/skills/minimalistic-graphics/` |
+| **PS2** | [`styles/style-ps2.md`](styles/style-ps2.md) | Adegan komedi/aksi ala game open-world PS2 lengkap dengan HUD & `MISSION PASSED` | `vendor/claude-animation-skills/skills/ps2/` |
+| **Roblox** | [`styles/style-roblox.md`](styles/style-roblox.md) | Cerita dunia game *blocky* ceria dengan humor visual & caption 1 kata | `vendor/claude-animation-skills/skills/roblox/` |
+| **Sims** | [`styles/style-sims.md`](styles/style-sims.md) | Komedi keseharian ala game simulasi 2004 (*cut-away* rumah, kristal, *need bars*) | `vendor/claude-animation-skills/skills/sims/` |
+| **Stick Figure** | [`styles/style-stick-figure.md`](styles/style-stick-figure.md) | Explainer kartun stickman penuh (30–45 dtk) dengan transisi cepat & komedi | `vendor/claude-animation-skills/skills/stick-figure/` |
+| **Vox** | [`styles/style-vox.md`](styles/style-vox.md) | Explainer kolase kertas editorial (*pop-up* peta, benang merah, sorot stabilo) | `vendor/claude-animation-skills/skills/vox/` |
+| **Zach 3D Films** | [`styles/style-zach-3d-films.md`](styles/style-zach-3d-films.md) | Explainer 3D kartun "what if" / simulasi fisika dengan *slow-motion impact* | `vendor/claude-animation-skills/skills/zach-d-films/` |
 
 ## Cara Memanggil Style
 
