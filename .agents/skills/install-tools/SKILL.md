@@ -29,7 +29,10 @@ Gunakan prosedur ini saat user memanggil `/install-tools` untuk memeriksa atau m
    - Kit Node packages (`vendor/claude-animation-skills/kit`): `@fontsource/montserrat`, `playwright`, `three`
    - `Playwright Chromium`: browser headless untuk render WebGL/Three.js & Canvas (`npx playwright install chromium` via `-IncludePlaywright` atau `-IncludeAnimationKit`)
    - `GSAP` (`kit/vendor/gsap.min.js`)
-5. **Konfigurasi**: cek `.env` (salin otomatis dari `.env.example` jika belum ada).
+5. **Lemo-Opuscar Style Library (`lemomo-ai/lemo-opuscar` di `vendor/lemo-opuscar`)**:
+   - Repo library 99 style film berbasis kode (sparse clone, skip demo media besar) via `-IncludeLemoOpuscar`
+   - Core deps (`setup.sh deps` lewat Git Bash): `playwright-core`, `three`, `chromium-headless-shell`, dan Python `.venv` (`numpy`, `scipy`, `soundfile`, `soxr`, `pillow`, `fonttools`)
+6. **Konfigurasi**: cek `.env` (salin otomatis dari `.env.example` jika belum ada).
 
 ## Langkah Eksekusi
 
@@ -46,6 +49,7 @@ Gunakan prosedur ini saat user memanggil `/install-tools` untuk memeriksa atau m
    .\scripts\install-tools.ps1
    ```
    Tambahkan flag sesuai kebutuhan user:
+   - `-IncludeLemoOpuscar` — sparse-clone/update `vendor/lemo-opuscar` dan jalankan `setup.sh deps` (core: npm packages, `chromium-headless-shell`, Python `.venv`) via Git Bash.
    - `-IncludeAnimationKit` — clone/update `vendor/claude-animation-skills`, install `kit/node_modules` (`@fontsource/montserrat`, `playwright`, `three`), download `gsap.min.js`, dan install `Playwright Chromium`.
    - `-IncludePlaywright` — sekalian install browser Chromium untuk render HTML→PNG/WebGL (`npx playwright install chromium`).
    - `-IncludeDashboard` — sekalian jalankan `npm --prefix dashboard install`.

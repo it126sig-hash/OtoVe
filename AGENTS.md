@@ -19,7 +19,7 @@ Workspace ini menyediakan slash command di `.agents/skills/` (helper CLI: `scrip
 
 | Slug | Command | Path | Fokus Utama |
 |---|---|---|---|
-| `animasi-2d` | `/animasi-2d` | `projects/animasi-2d` | Akun animasi 2D (video engine: HyperFrames, FFmpeg, Whisper, Edge TTS) |
+| `animasi-2d` | `/animasi-2d` | `projects/animasi-2d` | Akun animasi 2D (dual video engine: HyperFrames / Remotion + FFmpeg, Whisper, Edge TTS) |
 | `personal` | `/personal` | `projects/personal` | Grow sosial media pribadi (TikTok — video & gambar) |
 | `affiliate-tiktok-shopee` | `/affiliate-tiktok-shopee` | `projects/affiliate-tiktok-shopee` | Otomasi konten affiliate TikTok & Shopee (video & gambar) |
 | `properti-asi` | `/properti-asi` | `projects/properti/ASI` | Promosi developer properti ASI |
@@ -47,9 +47,9 @@ Agent utama mengorkestrasi 3 sub-agent sesuai tahap pekerjaan:
    - Jika user tidak menyebutkan project mana yang dimaksud (dan tidak memanggil `/<namaproject>`), tanyakan dulu sebelum mengeksekusi.
 
 2. **Pemilihan Tool Sesuai Kebutuhan**
-   - Pipeline 4 tools (**HyperFrames**, **FFmpeg**, **Whisper**, **Edge TTS**) difokuskan khusus untuk `projects/animasi-2d`.
+   - Pipeline animasi 2D (**HyperFrames** *atau* **Remotion** di `shared/remotion/` + **FFmpeg**, **Whisper**, **Edge TTS**) difokuskan khusus untuk `projects/animasi-2d`.
    - Jangan otomatis menerapkan pipeline animasi 2D ke project lain kecuali user meminta secara eksplisit.
-   - Selalu ikuti **Tool Routing Matrix** di `agents/editor.md` untuk memilih tool video, image/carousel, audio suara sendiri, atau AI generative video.
+   - Selalu ikuti **Tool Routing Matrix** di `agents/editor.md` untuk memilih engine video (HyperFrames vs Remotion), image/carousel, audio suara sendiri, atau AI generative video.
 
 3. **Aturan Penyimpanan: Supabase vs Lokal `.md`**
    - **Simpan di Lokal `.md` & Folder Project:**

@@ -46,6 +46,12 @@ Aturan dasar di bawah berlaku untuk semua video. Untuk panduan visual, warna, ti
 | **Stick Figure** | [`styles/style-stick-figure.md`](styles/style-stick-figure.md) | Explainer kartun stickman penuh (30–45 dtk) dengan transisi cepat & komedi | `vendor/claude-animation-skills/skills/stick-figure/` |
 | **Vox** | [`styles/style-vox.md`](styles/style-vox.md) | Explainer kolase kertas editorial (*pop-up* peta, benang merah, sorot stabilo) | `vendor/claude-animation-skills/skills/vox/` |
 | **Zach 3D Films** | [`styles/style-zach-3d-films.md`](styles/style-zach-3d-films.md) | Explainer 3D kartun "what if" / simulasi fisika dengan *slow-motion impact* | `vendor/claude-animation-skills/skills/zach-d-films/` |
+| **Shadow Puppet** | [`styles/style-shadow-puppet.md`](styles/style-shadow-puppet.md) | Teater bayangan kulit tembus cahaya berlampu hangat untuk kisah Islami, hikmah, & storytelling malam | `vendor/lemo-opuscar/styles/shadow-puppet/` |
+| **Watercolor** | [`styles/style-watercolor.md`](styles/style-watercolor.md) | Jurnal cat air yang melukis sendiri untuk storytelling lembut, kisah Islami, & fun fact alam | `vendor/lemo-opuscar/styles/watercolor/` |
+| **Ink Wash** | [`styles/style-ink-wash.md`](styles/style-ink-wash.md) | Lukisan tinta *sumi-e* monokrom + stempel vermilion untuk kisah filosofis & refleksi puitis | `vendor/lemo-opuscar/styles/ink-wash/` |
+| **Chalkboard** | [`styles/style-chalkboard.md`](styles/style-chalkboard.md) | Papan tulis hijau kapur: tulis mitos → hapus → tulis fakta (tutorial gym & edukasi cepat) | `vendor/lemo-opuscar/styles/chalkboard/` |
+| **Blueprint** | [`styles/style-blueprint.md`](styles/style-blueprint.md) | Gambar teknik *cyanotype* biru-putih untuk biomekanika gym, cara kerja benda, & sains | `vendor/lemo-opuscar/styles/blueprint/` |
+| **Red Paper-cut** | [`styles/style-papercut-red.md`](styles/style-papercut-red.md) | Guntingan kertas folk merah berlapis untuk storytelling budaya, sejarah, & asal-usul unik | `vendor/lemo-opuscar/styles/papercut-red/` |
 
 ## Cara Memanggil Style
 

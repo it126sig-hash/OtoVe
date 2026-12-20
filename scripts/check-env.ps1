@@ -35,6 +35,11 @@ Check-Tool -Label "Python"      -Commands @("python", "py") | Out-Null
 
 # 4 Video Engine Tools (Animasi 2D)
 Check-Tool -Label "HyperFrames" -Commands @("hyperframes", "hyperframes.cmd") | Out-Null
+if (Test-Path "shared\remotion\node_modules") {
+    Write-Host "[OK]   Remotion       -> shared\remotion\node_modules" -ForegroundColor Green
+} else {
+    Write-Host "[MISS] Remotion       -> belum terpasang (jalankan npm --prefix shared/remotion install)" -ForegroundColor Yellow
+}
 Check-Tool -Label "FFmpeg"      -Commands @("ffmpeg") | Out-Null
 Check-Tool -Label "Whisper"     -Commands @("whisper", "whisper-ctranslate2", "faster-whisper") | Out-Null
 Check-Tool -Label "Edge TTS"    -Commands @("edge-tts") | Out-Null
@@ -46,6 +51,15 @@ if (Test-Path "vendor\claude-animation-skills\kit\node_modules") {
     Write-Host "[WARN] AnimKit        -> repo ada, jalankan .\scripts\install-tools.ps1 -IncludeAnimationKit" -ForegroundColor Yellow
 } else {
     Write-Host "[MISS] AnimKit        -> belum terpasang (jalankan .\scripts\install-tools.ps1 -IncludeAnimationKit)" -ForegroundColor Yellow
+}
+
+# Cek Lemo-Opuscar Style Library (lemomo-ai/lemo-opuscar)
+if ((Test-Path "vendor\lemo-opuscar\node_modules\.lemo-ok") -and (Test-Path "vendor\lemo-opuscar\.venv\.lemo-core")) {
+    Write-Host "[OK]   LemoOpuscar    -> vendor\lemo-opuscar (core deps siap)" -ForegroundColor Green
+} elseif (Test-Path "vendor\lemo-opuscar") {
+    Write-Host "[WARN] LemoOpuscar    -> repo ada, jalankan .\scripts\install-tools.ps1 -IncludeLemoOpuscar" -ForegroundColor Yellow
+} else {
+    Write-Host "[MISS] LemoOpuscar    -> belum terpasang (jalankan .\scripts\install-tools.ps1 -IncludeLemoOpuscar)" -ForegroundColor Yellow
 }
 
 # Cek file .env

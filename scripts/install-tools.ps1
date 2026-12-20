@@ -3,7 +3,8 @@ param(
     [switch]$CheckOnly,
     [switch]$IncludeDashboard,
     [switch]$IncludePlaywright,
-    [switch]$IncludeAnimationKit
+    [switch]$IncludeAnimationKit,
+    [switch]$IncludeLemoOpuscar
 )
 
 $ErrorActionPreference = "Stop"
@@ -167,6 +168,59 @@ if (Test-Cmd @("npm")) {
                     New-Item -ItemType Directory -Force -Path (Join-Path $kitDir "vendor") | Out-Null
                     Write-Host "Mengunduh gsap.min.js untuk kit..." -ForegroundColor Yellow
                     Invoke-WebRequest -Uri "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" -OutFile $gsapTarget -UseBasicParsing
+                }
+            }
+        }
+
+        if ($IncludeLemoOpuscar -or (Test-Path "vendor\lemo-opuscar")) {
+            Write-Step "6c/8 Setup Lemo-Opuscar Style Library (lemomo-ai/lemo-opuscar)"
+            $lemoDir = Join-Path (Get-Location).Path "vendor\lemo-opuscar"
+            $gitCmd = Get-Command git -ErrorAction SilentlyContinue
+            $gitBash = if ($gitCmd) { Join-Path (Split-Path (Split-Path $gitCmd.Source -Parent) -Parent) "bin\bash.exe" } else { $null }
+
+            if (-not $gitCmd) {
+                Write-Host "[WARN] Git tidak ditemukan, lewati setup lemo-opuscar." -ForegroundColor Red
+            } elseif (-not $gitBash -or -not (Test-Path $gitBash)) {
+                Write-Host "[WARN] Git Bash tidak ditemukan ($gitBash), lewati setup lemo-opuscar." -ForegroundColor Red
+            } else {
+                if (-not (Test-Path (Join-Path $lemoDir "plugin\skills\lemo-opuscar\scripts\setup.sh"))) {
+                    New-Item -ItemType Directory -Force -Path "vendor" | Out-Null
+                    Write-Host "Sparse-clone lemo-opuscar ke vendor/lemo-opuscar..." -ForegroundColor Yellow
+                    git clone --quiet --depth 1 --filter=blob:none --sparse --branch main https://github.com/lemomo-ai/lemo-opuscar.git $lemoDir
+                    if ($LASTEXITCODE -ne 0) {
+                        Write-Host "[WARN] Gagal clone lemo-opuscar." -ForegroundColor Red
+                    } else {
+                        Push-Location $lemoDir
+                        try {
+                            $env:MSYS_NO_PATHCONV = "1"
+                            git sparse-checkout set --no-cone "/*" "!/styles/*/demo/" "!/styleboard/" "!/docs/readme/" "!/docs/cover.jpg" "!/styles/*/poster.jpg"
+                            Remove-Item Env:MSYS_NO_PATHCONV -ErrorAction SilentlyContinue
+                            git config lemo.managed true
+                        } finally {
+                            Pop-Location
+                        }
+                    }
+                } else {
+                    Write-Host "[OK] vendor/lemo-opuscar sudah ada" -ForegroundColor Green
+                }
+
+                $setupSh = Join-Path $lemoDir "plugin\skills\lemo-opuscar\scripts\setup.sh"
+                if (Test-Path $setupSh) {
+                    $coreReady = (Test-Path (Join-Path $lemoDir "node_modules\.lemo-ok")) -and (Test-Path (Join-Path $lemoDir ".venv\.lemo-core"))
+                    if (-not $coreReady -or $IncludeLemoOpuscar) {
+                        Write-Host "Menjalankan setup.sh deps (core: npm, headless-shell, python .venv)..." -ForegroundColor Yellow
+                        $prevLemoHome = $env:LEMO_OPUSCAR_HOME
+                        $env:LEMO_OPUSCAR_HOME = ($lemoDir -replace '\\', '/')
+                        $setupShPosix = ($setupSh -replace '\\', '/')
+                        try {
+                            & $gitBash -lc "'$setupShPosix' deps"
+                        } finally {
+                            if ($null -eq $prevLemoHome) { Remove-Item Env:LEMO_OPUSCAR_HOME -ErrorAction SilentlyContinue }
+                            else { $env:LEMO_OPUSCAR_HOME = $prevLemoHome }
+                        }
+                    } else {
+                        Write-Host "[OK] Lemo-Opuscar core deps sudah terpasang" -ForegroundColor Green
+                    }
                 }
             }
         }
