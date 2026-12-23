@@ -1,3 +1,4 @@
+import { ContentCalendar, Dates, Delivery } from "./ContentCalendar"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import type { Session } from "@supabase/supabase-js"
 import {
@@ -157,6 +158,7 @@ function ContentTypeIcon({ type }: { type: ContentType }) {
 }
 
 export function App() {
+  const [calendar,setCalendar] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
   const [authReady, setAuthReady] = useState(!isCloudMode)
   const [loginEmail, setLoginEmail] = useState("")
@@ -264,6 +266,14 @@ export function App() {
     if (authReady && (!isCloudMode || session)) {
       fetchOverview()
     }
+  }, [authReady, session, fetchOverview])
+
+  useEffect(() => {
+    if (!authReady || (isCloudMode && !session)) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void fetchOverview()
+    }, 60000)
+    return () => window.clearInterval(timer)
   }, [authReady, session, fetchOverview])
 
   useEffect(() => {
@@ -625,6 +635,10 @@ export function App() {
           </div>
 
           <TabsContent value="pipeline" className="flex flex-col gap-3">
+            <div className="flex gap-2">
+              <Button size="sm" aria-pressed={!calendar} variant={calendar?"outline":"default"} onClick={()=>setCalendar(false)}>Daftar</Button>
+              <Button size="sm" aria-pressed={calendar} variant={calendar?"default":"outline"} onClick={()=>setCalendar(true)}><CalendarClock/> Kalender</Button>
+            </div>
             {/* Filters */}
             <Card className="py-3">
               <CardContent className="flex flex-wrap items-center gap-2.5">
@@ -677,7 +691,7 @@ export function App() {
               </CardContent>
             </Card>
 
-            {/* Pipeline Table */}
+            {calendar ? <ContentCalendar items={filteredItems} open={setActiveItem}/> : (
             <Card className="py-0 overflow-hidden">
               <div
                 tabIndex={0}
@@ -694,6 +708,8 @@ export function App() {
                       <TableHead>Caption</TableHead>
                       <TableHead>Progres</TableHead>
                       <TableHead>Platform Post</TableHead>
+                      <TableHead>Generate &amp; Post</TableHead>
+                      <TableHead>Postiz</TableHead>
                       <TableHead>Dibuat</TableHead>
                       <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
@@ -701,13 +717,13 @@ export function App() {
                   <TableBody>
                     {loading && !data ? (
                       <TableRow>
-                        <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
+                        <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
                           Memuat data dari Supabase...
                         </TableCell>
                       </TableRow>
                     ) : filteredItems.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
+                        <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
                           Belum ada konten yang cocok dengan filter.
                         </TableCell>
                       </TableRow>
@@ -809,6 +825,8 @@ export function App() {
                                 })}
                               </div>
                             </TableCell>
+                            <TableCell data-label="Generate &amp; Post"><Dates item={item}/></TableCell>
+                            <TableCell data-label="Postiz"><Delivery item={item}/></TableCell>
                             <TableCell data-label="Dibuat" className="text-xs text-muted-foreground whitespace-nowrap">
                               {formatDate(item.created_at)}
                             </TableCell>
@@ -831,7 +849,7 @@ export function App() {
                   </TableBody>
                 </Table>
               </div>
-            </Card>
+            </Card>)}
           </TabsContent>
 
           <TabsContent value="outputs">
@@ -1013,6 +1031,11 @@ export function App() {
                   {activeItem.pattern_tag ? ` · Pola: ${activeItem.pattern_tag}` : ""}
                 </DialogDescription>
               </DialogHeader>
+              <div className="grid gap-3 rounded-lg border p-3 sm:grid-cols-2">
+                <Dates item={data?.contentItems.find(i => i.id === activeItem.id) ?? activeItem}/>
+                <Delivery item={data?.contentItems.find(i => i.id === activeItem.id) ?? activeItem}/>
+                <p className="text-xs text-muted-foreground sm:col-span-2">Waktu lokal · {Intl.DateTimeFormat().resolvedOptions().timeZone} · ✓ ID diterima dari Postiz. Status channel sesuai data terakhir di Supabase.</p>
+              </div>
 
               {(() => {
                 const mediaUrl = getPrimaryMediaUrl(activeItem)
